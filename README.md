@@ -1,112 +1,94 @@
 # App Users
-![](https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)![](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)![](https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E)![](https://img.shields.io/badge/jQuery-0769AD?style=for-the-badge&logo=jquery&logoColor=white)![](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white)  
 
-O projeto envolve operações de CRUD de usuários em laravel. Para isso, criou-se uma API REST, com as melhores práticas, bem como templates *blade* no *front-end* para consumir a mesma.
+![](https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)![](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)![](https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E)![](https://img.shields.io/badge/jQuery-0769AD?style=for-the-badge&logo=jquery&logoColor=white)![](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white)
 
-## Como usar
-**1** - Faça um clone do repositório para sua máquina
+A user management CRUD in Laravel: a REST API built with Laravel best practices, and a Blade frontend that consumes it.
 
-    git clone https://github.com/wesley-rfa/app_users.git
-**2** - Execute o comando
+## Getting started
 
-    php artisan serve
-    
-## API REST
-Foi desenvolvida uma API REST seguindo as melhores práticas do laravel no contexto do projeto. Seguem alguns recursos utilizados:
+```bash
+git clone https://github.com/wesley-rfa/app_users.git
+php artisan serve
+```
 
-### ApiResource
-Seguindo o que recomenda a documentação do *framework*, foi seguido a padronização de métodos de recursos nos controladores (*index*, *show*, *store*, *update* e *destroy*), por isso a rota de api foi declarada também utilizando esse recurso.
-### Repository Pattern
-Utilização do *repository pattern* para separação da lógica e melhor distribuição de responsabilidades, promovendo um isolamento da camada de acesso aos dados. Portanto, todas as operações sobre os usuários estão em seu respectivo repositório.
-### Form Request
-A fim de aplicar as melhores práticas de validações do laravel, foi implementado classes que encapsulam a lógica de validação e autorização usando o *form request*.
+## REST API
 
-Nesse contexto, tem-se uma classe para validação da criação de usuário (*store method*) e outra para atualização do usuário (*update method*). Ambas possuem a padronização de mensagens de erros de validação.
+### API Resource routes
+Controllers follow Laravel's resource methods (`index`, `show`, `store`, `update`, `destroy`), and the API routes are declared with `Route::apiResource`.
 
-### Padronização do *Response*
-Implementação de uma classe responsável por padronizar o *response* da API com a seguinte estrutura:
+### Repository pattern
+All user operations live in a repository, which keeps data access isolated from the rest of the application.
 
-**1** - Campo  **success** é um booleano que indica ao *client* se a operação obteve sucesso ou não.
+### Form Requests
+Validation and authorization are encapsulated in Form Request classes: one for creating a user (`store`) and one for updating (`update`), both with standardized validation messages.
 
-**2** - Campo  **data** que contêm os dados retornados pela API.
+### Standard response format
+A dedicated class builds every API response with the same structure:
 
-**3** - Campo  **meta** que contêm o campo **apiVersion** com a versão atual da API.
+1. **success**: boolean telling the client whether the operation succeeded
+2. **data**: the payload returned by the API
+3. **meta**: holds **apiVersion**, the current API version
 
-Além disso, o *status code* retornado segue o padrão do HTTP.
+HTTP status codes follow the standard.
+
 ![](public/examples/apiResponse.PNG)
 
-### Tratamento de erros e gravação de Logs
-Para melhor informar ao *client* os erros ocorridos, a API segue a seguinte padronização, que é retornada dentro do campo **data**.
+### Error handling and logging
+Errors are returned inside **data** with:
 
-**1** - Campo  **errorCode**: Código de erro padronizado pela aplicação através de um *Enum*. É um número inteiro que serve para o *front-end* entender qual tipo de erro retornado.
+1. **errorCode**: an integer from an application Enum, so the frontend knows which kind of error happened
+2. **errorMessage**: the main message to show to the user
+3. **errorList**: every error found; for validation errors, this holds the message for each field
 
-**2** - Campo  **errorMessage**: Contêm a mensagem principal a ser exibida para o usuário em tela.
-
-**3** - Campo  **errorList**: Lista com todos os erros encontrados. No caso de erro de validação, é aqui que serão retornados as mensagens de cada campo.
-
-Além disso, a gravação de log é feita. Para isso, foram criados canais de logs para os controladores e para o sistema como um todo. Dessa forma, é possível ter a rastreabilidade dos erros.
+Errors are also logged, with separate log channels for the controllers and for the system as a whole, so every error can be traced.
 
 ![](public/examples/apiErrorResponse.PNG)
 
-## Migrations e Model
-Feita modificação na migration de *users*, gerada ao iniciar um projeto em laravel, adicionando o *softDeletes* para a criação da coluna *deleted_at*, sendo possível a exclusão lógica dos usuários. 
+### Migration and model
+The default `users` migration was changed to add `softDeletes` (the `deleted_at` column), so users are deleted logically. The `User` model was updated accordingly.
 
-Dessa forma, a model *User*, também gerada de forma padrão ao iniciar o projeto, foi modificada.
+## Frontend
 
-## Front-end
-Para o *front-end* foi utilizado o *blade* nas *views* e explorados tópicos interessantes nesse contexto, como o reaproveitamento de código *html* ao usar as diretivas *@yield*, *@include*, *@extends* e *@section*.
+The views use Blade, reusing HTML with `@yield`, `@include`, `@extends` and `@section`. Requests to the API are made with JavaScript (AJAX with jQuery), and the layout uses Bootstrap.
 
-As requisições a *API* foram feitas via **JavaScript** através do **AJAX**, utilizando o **JQuery**.
+## Tests
 
-Além disso, o **Bootstrap** também foi usado.
+PHPUnit, with 10 tests (4 unit and 6 integration).
 
-## Testes
-Foi utilizado o PHPUnit, que já vem integrado ao laravel. No total tem-se 10 testes (4 unitários e 6 de integração).
+**Unit tests** (on the `User` model)
+1. Traits in use
+2. `fillable` attributes
+3. Auto-increment is enabled
+4. Casts
 
-### Testes Unitários
-Testes realizados sobre a *model User*
-
-**1** - Verifica as *traits* utilizadas
-
-**2** - Verifica o conteúdo do atributo *fillable*
-
-**3** - Verifica se o atributo de incremento é verdadeiro
-
-**4** - Verifica os *casts* presentes
-
-### Testes de Integração
-Testes realizados sobre a API desenvolvida
-
-**1** - Verifica o retorno da listagem de usuários
-
-**2** - Verifica, para todos os campos, a validação feita ao salvar um usuário
-
-**3** - Verifica se o usuário está sendo salvo com sucesso
-
-**4** - Verifica a validação de nome
-
-**5** - Verifica a validação de e-mail
-
-**6** - Verifica a validação de senha
+**Integration tests** (on the API)
+1. User listing response
+2. Validation of every field when saving a user
+3. User is saved successfully
+4. Name validation
+5. Email validation
+6. Password validation
 
 ![](public/examples/tests.PNG)
 
-### Exemplos
-Seguem imagens da interface desenvolvida. Tem-se um menu de navegação lateral fixo.
+## Screenshots
 
-## Listagem
-Listagem com ações de ver detalhes, editar e excluir.
+The interface has a fixed side navigation menu.
+
+**User list**, with view, edit and delete actions
 
 ![](public/examples/listUsers.PNG)
 
-## Detalhes do usuário
+**User details**
+
 ![](public/examples/showUsers.PNG)
 
-## Edição do usuário
+**Editing a user**
+
 ![](public/examples/editUsers.PNG)
 ![](public/examples/validateUpdateUser.png)
 
-## Validação na criação de usuário
+**Validation when creating a user**
 
 ![](public/examples/validateStoreUser.png)
 ![](public/examples/validateStoreUser2.png)
